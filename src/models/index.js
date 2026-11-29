@@ -1,21 +1,37 @@
-// ONE Sequelize instance (one connection pool) for the whole API.
-// Every other file imports it from here - nobody opens a second one.
-const { Sequelize, DataTypes } = require('sequelize');
+const Sequelize = require('sequelize');
+const { DataTypes } = require('sequelize');
 const env = require('../config/env');
-const dbConfig = require('../config/database')[env.nodeEnv];
 
 const sequelize = new Sequelize(
-  dbConfig.database,
-  dbConfig.username,
-  dbConfig.password,
-  dbConfig
+  env.database.name,
+  env.database.user,
+  env.database.password,
+  {
+    host: env.database.host,
+    port: env.database.port,
+    dialect: 'postgres',
+    logging: false
+  }
 );
 
-// Week 11: load your models here, one line each, then add their associations.
-// Example:
-//   const User = require('./user')(sequelize, DataTypes);
-//   const Player = require('./player')(sequelize, DataTypes);
-//   User.hasMany(Player, { foreignKey: 'user_id' });
-//   Player.belongsTo(User, { foreignKey: 'user_id' });
+const Host = require('./host')(sequelize, DataTypes);
+const Player = require('./player')(sequelize, DataTypes);
+const TournamentSession = require('./tournament-session')(sequelize, DataTypes);
+const SessionPlayer = require('./session-player')(sequelize, DataTypes);
 
-module.exports = { sequelize, Sequelize, DataTypes };
+Host.hasMany(TournamentSession, { foreignKey: 'host_id' });
+TournamentSession.belongsTo(Host, { foreignKey: 'host_id' });
+TournamentSession.hasMany(SessionPlayer, { foreignKey: 'session_id' });
+SessionPlayer.belongsTo(TournamentSession, { foreignKey: 'session_id' });
+SessionPlayer.belongsTo(Player, { foreignKey: 'player_id' });
+Player.hasMany(SessionPlayer, { foreignKey: 'player_id' });
+
+module.exports = {
+  sequelize,
+  Sequelize,
+  DataTypes,
+  Host,
+  Player,
+  TournamentSession,
+  SessionPlayer
+};

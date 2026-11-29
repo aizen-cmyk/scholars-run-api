@@ -1,14 +1,10 @@
-// What the Library Game Hub shows about YOUR game (Hub Contract, rule 1).
-// Lab Step 6: replace every CHANGE_ME value with your own.
-const pkg = require('../../package.json');
-
 module.exports = {
-  slug: 'scholars-run',        // your group's game, lower case with hyphens, for example shelf-climb
-  name: "Scholar's Run",      // the name players will see
-  team: 'Team C3 (3-1)',       // your group's name and section, for example Bookworms (3-1)
-  developer: 'aizen-cmyk',      // YOUR GitHub username: this build is yours
-  description: 'A campus quiz survival game where players choose a route through six locations, manage their Energy, and race for the highest score.', // one sentence about how the game is played
-  min_players: 2,               // change to the limits your game is designed for
+  slug: 'scholars-run',
+  name: "Scholar's Run",
+  // TODO: Confirm the official team name with the team.
+  team: 'Team C3 (3-1)',
+  description: 'A campus-based quiz survival and strategy tournament.',
+  min_players: 2,
   max_players: 10,
-  version: pkg.version,         // read from package.json, do not edit here
+  version: '1.0.0'
 };

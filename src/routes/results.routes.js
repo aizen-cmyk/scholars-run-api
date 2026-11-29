@@ -1,10 +1,7 @@
-'use strict';
+const express = require('express');
+const { getResults } = require('../controllers/results.controller');
 
-const { Router } = require('express');
-const controller = require('../controllers/results.controller');
-
-const router = Router();
-
-router.get('/', controller.getResults);
+const router = express.Router();
+router.get('/', getResults);
 
 module.exports = router;

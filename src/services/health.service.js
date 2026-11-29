@@ -1,14 +1,26 @@
-// The rule for the health check: the API is healthy when the database answers.
-// A service knows nothing about HTTP and writes no queries.
+const gameInfo = require('../config/game-info');
 const healthRepository = require('../repositories/health.repository');
 
-async function checkDatabase() {
+const getHealth = async () => {
+  let database = 'up';
+  let status = 'ok';
+
   try {
     await healthRepository.ping();
-    return 'up';
   } catch (error) {
-    return 'down';
+    console.error('Health check database connection failed:', error.message);
+    database = 'down';
+    status = 'error';
   }
-}
 
-module.exports = { checkDatabase };
+  return {
+    status,
+    service: gameInfo.name,
+    version: gameInfo.version,
+    database,
+    uptime_seconds: Math.floor(process.uptime()),
+    timestamp: new Date().toISOString()
+  };
+};
+
+module.exports = { getHealth };

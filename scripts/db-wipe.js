@@ -5,12 +5,12 @@ const { sequelize } = require('../src/models');
 const env = require('../src/config/env');
 
 async function main() {
-  if (env.nodeEnv === 'production') {
+  if (process.env.NODE_ENV === 'production') {
     throw new Error('db:reset is for development only.');
   }
   await sequelize.query('DROP SCHEMA public CASCADE');
   await sequelize.query('CREATE SCHEMA public');
-  console.log(`Database ${env.db.name} is empty.`);
+  console.log(`Database ${env.database.name} is empty.`);
   await sequelize.close();
 }
 
