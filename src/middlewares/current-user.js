@@ -1,26 +1,42 @@
-// TEMPORARY - Week 11 only.
-// Login is built in Week 12. Until then the caller says who they are in a header:
-//     X-Demo-User: 1
-// Anyone can type any ID, so this is NOT security. It only lets us build and
-// test endpoints before login exists. Week 12 replaces the inside of this file
-// with a real token check. Controllers and services read req.user and stay the same.
-//
-// This repo has no `users` table. Accounts live in `hosts` and `players`, so the
-// header value is a host_id or a player_id. Hosts are looked up first on id
-// collision; test accounts should use distinct ids.
+// Week 12: who is calling, from the login token.
+//     Authorization: Bearer <token from POST /auth/login>
+// No header        -> req.user = null (requireUser answers 401 where a login is needed)
+// A bad token      -> 401 INVALID_TOKEN, always (forged, damaged or expired)
+// A good token     -> req.user = { user_id, school_id, role } read FRESH from the database,
+//                     so a changed role or a removed account counts at once.
+// Controllers and services still read only req.user: nothing else changed this week.
+const token = require('../security/token');
 const userRepository = require('../repositories/user.repository');
-
-if (process.env.NODE_ENV === 'production') {
-  throw new Error('current-user.js is the Week 11 stand-in. Replace it before production.');
-}
+const { unauthorized } = require('../errors/app-error');
 
 async function currentUser(req, res, next) {
-  const header = req.get('X-Demo-User');
-  const id = header ? Number(header) : NaN;
+  const header = req.get('Authorization');
+  if (!header) {
+    req.user = null;
+    return next();
+  }
 
-  // Only what the rest of the code needs. Never the whole account.
-  req.user = Number.isFinite(id) ? await userRepository.findById(id) : null;
-  next();
+  const [scheme, value] = header.split(' ');
+  if (scheme !== 'Bearer' || !value) {
+    throw unauthorized('Send the header as: Authorization: Bearer <token>.', 'INVALID_TOKEN');
+  }
+
+  let payload;
+  try {
+    payload = token.verify(value);
+  } catch (error) {
+    const message = error.name === 'TokenExpiredError'
+      ? 'Your login has expired. Log in again.'
+      : 'This token is not valid. Log in again.';
+    throw unauthorized(message, 'INVALID_TOKEN');
+  }
+
+  const account = await userRepository.findById(Number(payload.sub));
+  if (!account) throw unauthorized('This account no longer exists.', 'INVALID_TOKEN');
+
+  req.account = account;                 // the full account, for GET /auth/me
+  req.user = { user_id: account.user_id, school_id: account.school_id, role: account.role };
+  return next();
 }
 
 module.exports = currentUser;

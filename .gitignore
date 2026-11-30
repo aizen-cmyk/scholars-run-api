@@ -1,3 +1,10 @@
 node_modules/
 .env
 npm-debug.log*
+
+# test coverage
+coverage/
+
+# uploaded pictures (keep the folder structure, not the files)
+uploads/*/*
+!uploads/*/.gitkeep

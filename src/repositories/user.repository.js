@@ -1,13 +1,28 @@
-const { Host, Player } = require('../models');
+const { User } = require('../models');
 
-// Finds an account by host_id (hosts) or player_id (players). This repo has no
-// single `users` table, so the id space is shared by convention.
-async function findById(id) {
-  const host = await Host.findByPk(id);
-  if (host) return { user_id: host.host_id, role: 'HOST' };
-  const player = await Player.findByPk(id);
-  if (player) return { user_id: player.player_id, role: 'PLAYER' };
-  return null;
+function findBySchoolId(schoolId) {
+  return User.findOne({ where: { school_id: schoolId } });
 }
 
-module.exports = { findById };
+// The ONLY query that reads the password hash: login needs it to compare.
+function findForLogin(schoolId) {
+  return User.scope('withPassword').findOne({ where: { school_id: schoolId } });
+}
+
+function findById(userId) {
+  return User.findByPk(userId);
+}
+
+function findAll() {
+  return User.findAll({ order: [['user_id', 'ASC']] });
+}
+
+function create(data) {
+  return User.create(data);
+}
+
+function update(user, changes) {
+  return user.update(changes);
+}
+
+module.exports = { findBySchoolId, findForLogin, findById, findAll, create, update };
