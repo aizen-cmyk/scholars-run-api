@@ -18,6 +18,7 @@ const Host = require('./host')(sequelize, DataTypes);
 const Player = require('./player')(sequelize, DataTypes);
 const TournamentSession = require('./tournament-session')(sequelize, DataTypes);
 const SessionPlayer = require('./session-player')(sequelize, DataTypes);
+const User = require('./user')(sequelize, DataTypes);
 
 Host.hasMany(TournamentSession, { foreignKey: 'host_id' });
 TournamentSession.belongsTo(Host, { foreignKey: 'host_id' });
@@ -33,5 +34,6 @@ module.exports = {
   Host,
   Player,
   TournamentSession,
-  SessionPlayer
+  SessionPlayer,
+  User
 };

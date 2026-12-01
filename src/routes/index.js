@@ -10,13 +10,15 @@ router.use('/health', require('./health.routes'));
 router.use('/game-info', require('./game-info.routes'));
 router.use('/results', require('./results.routes'));
 
+// Docs routes (mounted before currentUser so Swagger is accessible)
+router.use('/docs', require('./docs.routes'));
+
 // From here on, req.user says who is calling (or null).
 router.use(currentUser);
 
-// Mount your modules here, one line each. For example:
-// router.use('/question-sets', require('./question-set.routes'));
-// router.use('/sessions', require('./session.routes'));
+// Mount your modules here, one line each.
 router.use('/tournament-sessions', require('./tournament-session.routes'));
 router.use('/sessions', require('./session.routes'));
+router.use('/auth', require('./auth.routes'));
 
 module.exports = router;

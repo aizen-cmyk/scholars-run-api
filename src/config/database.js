@@ -19,5 +19,6 @@ module.exports = {
     database: env.database.name,
     host: env.database.host,
     port: env.database.port,
+    seederStorage: 'sequelize'
   },
 };

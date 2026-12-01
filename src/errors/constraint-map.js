@@ -8,6 +8,8 @@
 //   uq_tournament_sessions_code          (new migration 20261018000012)
 //   fk_session_players_player
 //   fk_tournament_sessions_host
+//   uq_users_school_id                   (new migration 20261130000001)
+//   uq_users_email                       (new migration 20261130000001)
 //
 // A constraint that is not listed here still answers 409, with the code CONFLICT.
 module.exports = {
@@ -30,5 +32,15 @@ module.exports = {
     status: 409,
     code: 'HOST_IN_USE',
     message: 'That host already manages game sessions and cannot be removed.'
+  },
+  uq_users_school_id: {
+    status: 409,
+    code: 'SCHOOL_ID_TAKEN',
+    message: 'That school ID is already registered.'
+  },
+  uq_users_email: {
+    status: 409,
+    code: 'EMAIL_TAKEN',
+    message: 'That email address is already registered.'
   }
 };

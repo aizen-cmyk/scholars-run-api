@@ -1,7 +1,7 @@
 module.exports = {
   slug: 'scholars-run',
   name: "Scholar's Run",
-  // TODO: Confirm the official team name with the team.
+  developer: 'aizen-cmyk',
   team: 'Team C3 (3-1)',
   description: 'A campus-based quiz survival and strategy tournament.',
   min_players: 2,
