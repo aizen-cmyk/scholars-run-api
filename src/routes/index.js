@@ -20,5 +20,6 @@ router.use(currentUser);
 router.use('/tournament-sessions', require('./tournament-session.routes'));
 router.use('/sessions', require('./session.routes'));
 router.use('/auth', require('./auth.routes'));
+router.use('/levels', require('./level.routes'));
 
 module.exports = router;
