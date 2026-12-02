@@ -312,3 +312,293 @@ paths:
                     $ref: "#/components/schemas/User"
         "401":
           $ref: "#/components/responses/Unauthorized"
+  /tournament-sessions:
+    get:
+      tags:
+        - Tournament Sessions
+      summary: List all tournament sessions
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              example:
+                - session_id: 1
+                  code: 123456
+                  status: CLOSED
+                  max_players: 10
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags:
+        - Tournament Sessions
+      summary: Create a new tournament session (host only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+                - max_players
+              properties:
+                status:
+                  type: string
+                  enum: [available, CLOSED]
+                  example: available
+                max_players:
+                  type: integer
+                  minimum: 2
+                  maximum: 10
+                  example: 10
+      responses:
+        "201":
+          description: Session created
+          content:
+            application/json:
+              example:
+                session_id: 1
+                code: 123456
+                status: available
+                max_players: 10
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /tournament-sessions/{id}:
+    patch:
+      tags:
+        - Tournament Sessions
+      summary: Update a tournament session (host only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [available, RUNNING, CLOSED]
+                max_players:
+                  type: integer
+      responses:
+        "200":
+          description: Session updated
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      tags:
+        - Tournament Sessions
+      summary: Delete a tournament session (host only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /sessions:
+    post:
+      tags:
+        - Sessions
+      summary: Start a game session (host only)
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Game started
+          content:
+            application/json:
+              example:
+                session_id: 1
+                code: 123456
+                status: LOBBY
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    get:
+      tags:
+        - Sessions
+      summary: Get a game session by code
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Game session
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /sessions/{code}:
+    patch:
+      tags:
+        - Sessions
+      summary: Update game session status (host only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum: [LOBBY, RUNNING, CLOSED]
+      responses:
+        "200":
+          description: Status updated
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /levels:
+    get:
+      tags:
+        - Levels
+      summary: List all levels
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of levels
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags:
+        - Levels
+      summary: Create a level (host only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+              properties:
+                title:
+                  type: string
+                  example: Level 1
+      responses:
+        "201":
+          description: Level created
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /levels/{levelId}/questions:
+    get:
+      tags:
+        - Questions
+      summary: List questions for a level
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: levelId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of questions
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags:
+        - Questions
+      summary: Add a question to a level (host only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: levelId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - prompt
+              properties:
+                prompt:
+                  type: string
+                  example: What is the capital of France?
+      responses:
+        "201":
+          description: Question created
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"

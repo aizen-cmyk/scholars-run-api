@@ -32,6 +32,9 @@ module.exports = {
         updated_at: now
       }
     ]);
+    await queryInterface.sequelize.query(
+      "SELECT setval('users_user_id_seq', (SELECT MAX(user_id) FROM users))"
+    );
   },
 
   async down(queryInterface) {

@@ -18,4 +18,19 @@ const changeStatus = async (req, res) => {
   res.status(200).json(session.toJson());
 };
 
-module.exports = { start, read, changeStatus };
+const answerQuestion = async (req, res) => {
+  const data = matchedData(req);
+  const result = await sessionService.answerQuestion(
+    req.params.code,
+    req.user.user_id,
+    data.choice_id
+  );
+  res.status(200).json(result);
+};
+
+const getLeaderboard = async (req, res) => {
+  const result = await sessionService.getLeaderboard(req.params.code);
+  res.status(200).json(result);
+};
+
+module.exports = { start, read, changeStatus, answerQuestion, getLeaderboard };

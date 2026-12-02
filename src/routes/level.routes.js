@@ -6,7 +6,7 @@ const { list, get, create, update, remove } = require('../controllers/level.cont
 
 const router = express.Router();
 
-router.use(requireUser('HOST', 'ADMIN'));
+router.use(requireUser('host'));
 
 router.get('/', list);
 router.get('/:id', idParam, validate, get);

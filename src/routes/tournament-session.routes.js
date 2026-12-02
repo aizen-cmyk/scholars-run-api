@@ -12,7 +12,7 @@ const {
 
 const router = express.Router();
 
-router.use(requireUser('HOST', 'ADMIN'));
+router.use(requireUser('host'));
 
 router.get('/', list);
 router.get('/:id', idParam, validate, get);

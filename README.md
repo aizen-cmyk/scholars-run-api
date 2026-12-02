@@ -2,6 +2,8 @@
 
 Week 10 Express 5 and Sequelize 6 backend scaffold for Scholar's Run.
 
+Live API: https://scholars-run-api.onrender.com/api/v1
+
 ## Requirements
 
 - Node.js 22+

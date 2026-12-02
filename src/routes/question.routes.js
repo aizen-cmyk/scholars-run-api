@@ -22,7 +22,7 @@ const {
 
 const router = express.Router({ mergeParams: true });
 
-router.use(requireUser('HOST', 'ADMIN'));
+router.use(requireUser('host'));
 
 router.get(
   '/questions',

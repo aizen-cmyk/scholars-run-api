@@ -10,8 +10,8 @@ router.use('/health', require('./health.routes'));
 router.use('/game-info', require('./game-info.routes'));
 router.use('/results', require('./results.routes'));
 
-// Docs routes (mounted before currentUser so Swagger is accessible)
-router.use('/docs', require('./docs.routes'));
+// Docs routes (mounted before currentUser so Swagger is accessible).
+router.use(require('./docs.routes'));
 
 // From here on, req.user says who is calling (or null).
 router.use(currentUser);

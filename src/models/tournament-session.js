@@ -11,6 +11,8 @@ module.exports = (sequelize, DataTypes) => {
       max_players: { type: DataTypes.INTEGER, allowNull: false },
       started_at: { type: DataTypes.DATE, allowNull: true },
       ended_at: { type: DataTypes.DATE, allowNull: true },
+      question_started_at: { type: DataTypes.DATE, allowNull: true },
+      current_position: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
     },
     {
       tableName: 'tournament_sessions',
@@ -29,6 +31,8 @@ module.exports = (sequelize, DataTypes) => {
       max_players: this.max_players,
       started_at: this.started_at,
       ended_at: this.ended_at,
+      question_started_at: this.question_started_at,
+      current_position: this.current_position,
       created_at: this.created_at,
       updated_at: this.updated_at
     };

@@ -22,6 +22,40 @@ function findById(id) {
   return Question.findByPk(id, { include: [{ model: Choice }] });
 }
 
+function findAllOrdered({ limit, offset, search }) {
+  const where = search
+    ? {
+        [Op.or]: [
+          { prompt: { [Op.iLike]: `%${search}%` } },
+          { explanation: { [Op.iLike]: `%${search}%` } }
+        ]
+      }
+    : {};
+  return Question.findAndCountAll({
+    where,
+    order: [['position', 'ASC'], ['question_id', 'ASC']],
+    limit,
+    offset
+  });
+}
+
+function findByPosition(position, { search, limit } = {}) {
+  const where = search
+    ? {
+        [Op.or]: [
+          { prompt: { [Op.iLike]: `%${search}%` } },
+          { explanation: { [Op.iLike]: `%${search}%` } }
+        ]
+      }
+    : {};
+  return Question.findAll({
+    where,
+    order: [['position', 'ASC'], ['question_id', 'ASC']],
+    limit: 1,
+    offset: position
+  });
+}
+
 function create(data) {
   return Question.create(data);
 }
@@ -53,6 +87,8 @@ function removeChoice(row) {
 module.exports = {
   findAllByLevel,
   findById,
+  findAllOrdered,
+  findByPosition,
   create,
   update,
   remove,

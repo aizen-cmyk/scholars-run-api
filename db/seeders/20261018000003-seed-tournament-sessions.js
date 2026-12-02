@@ -7,8 +7,11 @@ module.exports = {
       {
         session_id: 1,
         host_id: 1,
-        status: 'available',
+        code: '123456',
+        status: 'CLOSED',
         max_players: 10,
+        started_at: now,
+        ended_at: now,
         created_at: now,
         updated_at: now
       }

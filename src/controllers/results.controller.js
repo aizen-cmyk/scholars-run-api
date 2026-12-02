@@ -7,7 +7,7 @@ const getResults = async (req, res) => {
   if (!hubKey || hubKey !== expectedKey) {
     throw unauthorized('Send the X-Hub-Key header to read results.');
   }
-  const results = await resultsService.getResults();
+  const results = await resultsService.getResults(req.query.since);
   res.status(200).json(results);
 };
 

@@ -22,6 +22,7 @@ const User = require('./user')(sequelize, DataTypes);
 const Level = require('./level')(sequelize, DataTypes);
 const Question = require('./question')(sequelize, DataTypes);
 const Choice = require('./choice')(sequelize, DataTypes);
+const Answer = require('./answer')(sequelize, DataTypes);
 
 Host.hasMany(TournamentSession, { foreignKey: 'host_id' });
 TournamentSession.belongsTo(Host, { foreignKey: 'host_id' });
@@ -45,5 +46,6 @@ module.exports = {
   User,
   Level,
   Question,
-  Choice
+  Choice,
+  Answer
 };
