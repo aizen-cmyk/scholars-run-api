@@ -8,10 +8,6 @@ module.exports = {
       type: DataTypes.INTEGER,
       allowNull: true
     });
-    await queryInterface.addColumn('questions', 'position', {
-      type: DataTypes.INTEGER,
-      allowNull: true
-    });
     await queryInterface.addColumn('questions', 'time_limit', {
       type: DataTypes.INTEGER,
       allowNull: false,
@@ -32,11 +28,10 @@ module.exports = {
     });
   },
 
-  async down(queryInterface) {
+  async down(queryInterface, Sequelize) {
     await queryInterface.removeConstraint('questions', 'fk_questions_level');
     await queryInterface.removeColumn('questions', 'base_points');
     await queryInterface.removeColumn('questions', 'time_limit');
-    await queryInterface.removeColumn('questions', 'position');
     await queryInterface.removeColumn('questions', 'level_id');
   }
 };

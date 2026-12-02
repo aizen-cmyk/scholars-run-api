@@ -9,7 +9,7 @@ function findOrFail(id) {
 }
 
 function isOwner(row, user) {
-  return user.role === 'ADMIN';
+  return user.role === 'ADMIN' || user.role === 'HOST';
 }
 
 function list(user) {
@@ -42,7 +42,8 @@ function updateLevel(id, changes, user) {
 }
 
 function removeLevel(id, user) {
-  return findOrFail(id).then((row) => {
+  return levelRepository.findById(id).then((row) => {
+    if (!row) throw notFound('LEVEL_NOT_FOUND', 'No level with that id.');
     if (!isOwner(row, user)) {
       throw forbidden('This level belongs to another host.');
     }

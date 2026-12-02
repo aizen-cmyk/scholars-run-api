@@ -1,31 +1,76 @@
-# User guide: [Your Game Title] API
+# User Guide
 
-How each kind of user works with the API. Base URL: [your live address]/api/v1. Every endpoint can be tried in Swagger UI at `/docs/`.
+## Getting Started
 
-## Players
+### Prerequisites
+- Node.js 18+ installed
+- PostgreSQL running (local or remote)
+- `.env` file configured with database and JWT settings
 
-1. [Your step: create an account]
-2. [Your step: log in and keep the token]
-3. [Your step: join a game; what happens on a rejoin]
-4. [Your step: how a player plays your game]
-5. [Your step: the leaderboard or progress]
+### Installation
+1. Install dependencies: `npm install`
+2. Set up environment: copy `.env.example` to `.env` and fill in values
+3. Create the database: `npx sequelize-cli db:create`
+4. Run migrations: `npx sequelize-cli db:migrate`
+5. Seed data: `npx sequelize-cli db:seed:all`
+6. Start the server: `npm run dev`
 
-[Your description: when a player counts as having completed a game.]
+### Creating a Game
 
-## Hosts
+1. **Host login**: POST `/auth/login` with `school_id: 2099-0001` and password `Demo-Password-2026`
+2. **Create session**: POST `/sessions` with `max_players: 5`
+3. **Join session**: POST `/sessions/:code/players` with `nickname: "Player1"`
+4. **Start game**: PATCH `/sessions/:code` with `status: "RUNNING"`
+5. **Answer questions**: POST `/sessions/:code/answers` with `choice_id`
+6. **Close session**: PATCH `/sessions/:code` with `status: "CLOSED"`
+7. **View leaderboard**: GET `/sessions/:code/leaderboard`
 
-1. [Your step: prepare the content of a game]
-2. [Your step: start a game and show the code]
-3. [Your step: run the game to the end]
+### API Examples
 
-## Admins
+#### Register
+```json
+POST /auth/register
+{
+  "school_id": "2099-9901",
+  "full_name": "Check Account",
+  "email": "check@cs313.test",
+  "password": "Check-Pass-2026"
+}
+```
+Response: `201 { user, token }`
 
-[Your description: managing accounts and roles; the first admin on a new server.]
+#### Login
+```json
+POST /auth/login
+{
+  "school_id": "2099-0001",
+  "password": "Demo-Password-2026"
+}
+```
+Response: `200 { token, token_type, expires_in, user }`
 
-## The Library Game Hub
+#### Join Session
+```json
+POST /sessions/123456/players
+{
+  "nickname": "Player1"
+}
+```
+Response: `201 { player_id, nickname, score, session }`
 
-[Your description: GET /results with X-Hub-Key, ?since=, what each game lists.]
+#### Submit Answer
+```json
+POST /sessions/123456/answers
+{
+  "choice_id": 1
+}
+```
+Response: `200 { isCorrect, currentPosition, sessionScore }`
 
-## When something goes wrong
-
-[Your description: the error format, and the codes a user of your game is most likely to meet.]
+## Configuration
+Edit `.env` to customize:
+- `JWT_SECRET` - 64-character hex string
+- `JWT_EXPIRES_IN` - token expiry (e.g., `1h`)
+- `CORS_ORIGINS` - comma-separated list of allowed origins
+- `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
+- `HUB_API_KEY` - for `/results` endpoint access

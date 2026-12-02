@@ -1,0 +1,8 @@
+class diagram placeholder
+- User: user_id, school_id, full_name, email, role, password_hash
+- Level: level_id, level_number, name, pass_score, picture
+- Question: question_id, level_id, prompt, explanation, position, time_limit, base_points
+- Choice: choice_id, question_id, choice_text, choice_order, is_correct
+- Session: session_id, host_id, code, status, max_players, started_at, ended_at
+- SessionPlayer: session_player_id, session_id, player_id, nickname, score, last_seen_at
+- Answer: id, player_id, question_id, choice_id, is_correct, answered_at

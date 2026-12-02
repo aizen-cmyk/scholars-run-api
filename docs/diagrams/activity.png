@@ -1,0 +1,12 @@
+activity diagram placeholder
+- Start: Player joins session
+- Decision: Is session RUNNING?
+  - Yes: Player submits answer
+  - No: Error 409 SESSION_NOT_RUNNING
+- Decision: Already answered this question?
+  - Yes: Error 409 ALREADY_ANSWERED
+  - No: Process answer (check correctness), update score, advance position
+- Decision: Is session CLOSED?
+  - Yes: Generate leaderboard
+  - No: Continue gameplay
+- End: Session ended, leaderboard displayed

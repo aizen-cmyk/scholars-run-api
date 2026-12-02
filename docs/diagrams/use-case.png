@@ -1,0 +1,6 @@
+use case diagram placeholder
+- Player joins game with nickname
+- Host starts session
+- Player answers questions
+- Session status changes: LOBBY -> RUNNING -> CLOSED
+- Leaderboard displayed after close
