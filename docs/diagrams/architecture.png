@@ -1,0 +1,24 @@
+architecture diagram placeholder
+- Client: React/Vue frontend
+  - POST /api/v1/auth/login
+  - POST /api/v1/auth/register
+  - POST /api/v1/sessions
+  - GET /api/v1/sessions/:code
+  - POST /api/v1/sessions/:code/answers
+  - GET /api/v1/sessions/:code/leaderboard
+  - GET /api/v1/levels/:levelId/questions
+  - POST /api/v1/levels/:levelId/questions
+  - POST /api/v1/levels/:levelId/questions/:questionId/choices
+
+- API Layer: Express.js
+  - Routes: auth.routes, session.routes, level.routes, question.routes, results.routes
+  - Middleware: helmet, cors, jwt authentication, error handlers
+
+- Services: auth.service, session.service, question.service, level.service, results.service
+
+- Models: user, level, question, choice, session_player, tournament_session, answer, run, run_location, location, host
+
+- Database: PostgreSQL
+  - Tables: users, levels, questions, question_choices, session_players, tournament_sessions, answers, runs, run_locations, locations, hosts, location_routes
+
+- External: Render.com deployment, PostgreSQL with SSL support, JWT token validation

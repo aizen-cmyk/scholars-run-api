@@ -1,11 +1,6 @@
-// Runs when no route matched the request.
+// No route matched. Every error leaves in the shared error JSON shape.
 function notFound(req, res) {
-  res.status(404).json({
-    error: {
-      code: 'NOT_FOUND',
-      message: `No route for ${req.method} ${req.originalUrl}`,
-    },
-  });
+  res.status(404).json({ error: { code: 'NOT_FOUND', message: 'No such endpoint.' } });
 }
 
 module.exports = notFound;

@@ -1,0 +1,38 @@
+erd diagram placeholder
++----------------+       +----------------+       +----------------+
+|     users      |-------|   session_players|-------| tournament_sessions |
++----------------+       +----------------+       +----------------+
+| user_id PK     |       | session_player_id PK|      | session_id PK     |
+| school_id UQ   |       | player_id FK     |      | host_id FK        |
+| full_name      |       | session_id FK    |      | code UQ           |
+| email UQ       |       | nickname         |      | status            |
+| role           |       | score            |      | max_players       |
+| password_hash  |       | last_seen_at     |      | started_at        |
+| created_at     |       +----------------+       | ended_at          |
+| updated_at     |                   |                   | question_started_at|
+                  |                   |                   | current_position  |
+                  +---------------------+---------------------+
+                               |                     |
+                               v                     v
+                        +----------------+    +-----------------+
+                        |     questions  |    | question_choices|
+                        +----------------+    +-----------------+
+                        | question_id PK |    | choice_id PK    |
+                        | level_id FK    |    | question_id FK  |
+                        | prompt         |    | choice_text     |
+                        | explanation    |    | choice_order    |
+                        | position       |    | is_correct      |
+                        | time_limit     |    +-----------------+
+                        | base_points    |
+                        +-----------------+
+                               |
+                               v
+                        +----------------+
+                        |     answers    |
+                        +----------------+
+                        | id PK          |
+                        | player_id FK   |
+                        | question_id FK |
+                        | choice_id FK   |
+                        | is_correct     |
+                        +----------------+

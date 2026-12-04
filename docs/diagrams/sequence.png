@@ -1,0 +1,9 @@
+sequence diagram placeholder
+- Player -> Server: POST /sessions/:code/answers (choice_id)
+- Server -> DB: Store answer, check uniqueness (player_id, question_id)
+- DB -> Server: Answer record
+- Server -> Player: 200 {isCorrect, score, position}
+- Player -> Server: POST /sessions/:code (status: CLOSED)
+- Server -> DB: Update session status
+- DB -> Server: Updated session
+- Server -> Player: 200 {session, leaderboard}
