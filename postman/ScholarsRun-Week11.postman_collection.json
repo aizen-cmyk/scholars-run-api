@@ -1098,13 +1098,89 @@
           ]
         },
         {
+          "name": "24b Register player3 -> 201",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"2099-0004\",\"full_name\":\"Fresh Player\",\"email\":\"fresh@cs313.test\",\"password\":\"Secret-2026\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "24c Login as player3 -> 200",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"2099-0004\",\"password\":\"Secret-2026\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Has token\", function () { pm.expect(pm.response.json().token).to.be.a(\"string\"); });",
+                  "pm.collectionVariables.set(\"player3_token\", pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "25 Duplicate nickname -> 409",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{player2_token}}",
+                "value": "Bearer {{player3_token}}",
                 "type": "text"
               },
               {
@@ -1251,7 +1327,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{player2_token}}",
+                "value": "Bearer {{player3_token}}",
                 "type": "text"
               },
               {
@@ -1894,7 +1970,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"title\":\"Level 1\"}",
+              "raw": "{\"level_number\":{{level_number}},\"name\":\"Level {{level_number}}\",\"pass_score\":70}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1903,6 +1979,16 @@
             }
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const randomNum = Math.floor(100000 + Math.random() * 900000);",
+                  "pm.collectionVariables.set(\"level_number\", randomNum);"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
