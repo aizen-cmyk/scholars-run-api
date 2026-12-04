@@ -6,7 +6,7 @@ module.exports = (sequelize, DataTypes) => {
     {
       question_id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
       level_id: { type: DataTypes.INTEGER, allowNull: true },
-      prompt: { type: DataTypes.TEXT, allowNull: false },
+      prompt: { type: DataTypes.TEXT, allowNull: false, field: 'question_text' },
       explanation: { type: DataTypes.TEXT, allowNull: true },
       position: { type: DataTypes.INTEGER, allowNull: true },
       time_limit: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 20 },
