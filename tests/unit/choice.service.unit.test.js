@@ -1,6 +1,5 @@
 // Unit test with jest.mock: choice service in isolation.
 jest.mock('../../src/repositories/choice.repository');
-jest.mock('../../src/errors/app-error');
 
 const choiceRepository = require('../../src/repositories/choice.repository');
 const { notFound, forbidden } = require('../../src/errors/app-error');
@@ -19,7 +18,7 @@ describe('choiceService.findOrFail', () => {
 
   test('throws not found when choice missing', async () => {
     choiceRepository.findById.mockResolvedValue(null);
-    await expect(svc.findOrFail(99)).toThrow();
+    await expect(svc.findOrFail(99)).rejects.toMatchObject({ status: 404 });
   });
 });
 
@@ -44,7 +43,7 @@ describe('choiceService.create', () => {
   });
 
   test('403 when not host', async () => {
-    await expect(svc.create({ question_id: 1, choice_text: 'A', choice_order: 1, is_correct: true }, { user_id: 2, role: 'PLAYER' })).toThrow(forbidden);
+    await expect(svc.create({ question_id: 1, choice_text: 'A', choice_order: 1, is_correct: true }, { user_id: 2, role: 'PLAYER' })).rejects.toMatchObject({ status: 403 });
   });
 });
 
@@ -57,12 +56,12 @@ describe('choiceService.update', () => {
   });
 
   test('403 when not owner', async () => {
-    await expect(svc.update(1, { choice_text: 'B' }, { user_id: 2, role: 'PLAYER' })).toThrow(forbidden);
+    await expect(svc.update(1, { choice_text: 'B' }, { user_id: 2, role: 'PLAYER' })).rejects.toMatchObject({ status: 403 });
   });
 
   test('404 when choice does not exist', async () => {
     choiceRepository.findById.mockResolvedValue(null);
-    await expect(svc.update(99, { choice_text: 'B' }, { user_id: 1, role: 'HOST' })).toThrow();
+    await expect(svc.update(99, { choice_text: 'B' }, { user_id: 1, role: 'HOST' })).rejects.toMatchObject({ status: 404 });
   });
 });
 
@@ -75,11 +74,11 @@ describe('choiceService.remove', () => {
   });
 
   test('403 when not owner', async () => {
-    await expect(svc.remove(1, { user_id: 2, role: 'PLAYER' })).toThrow(forbidden);
+    await expect(svc.remove(1, { user_id: 2, role: 'PLAYER' })).rejects.toMatchObject({ status: 403 });
   });
 
   test('404 when choice does not exist', async () => {
     choiceRepository.findById.mockResolvedValue(null);
-    await expect(svc.remove(99, { user_id: 1, role: 'HOST' })).toThrow();
+    await expect(svc.remove(99, { user_id: 1, role: 'HOST' })).rejects.toMatchObject({ status: 404 });
   });
 });

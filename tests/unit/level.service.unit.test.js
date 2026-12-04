@@ -1,6 +1,5 @@
 // Unit test with jest.mock: level service in isolation.
 jest.mock('../../src/repositories/level.repository');
-jest.mock('../../src/errors/app-error');
 
 const levelRepository = require('../../src/repositories/level.repository');
 const { notFound, forbidden } = require('../../src/errors/app-error');
@@ -56,7 +55,7 @@ describe('levelService.get', () => {
 
   test('403 when not owner', async () => {
     levelRepository.findById.mockResolvedValue({ level_id: 1, level_number: 1, name: 'Test' });
-    await expect(svc.get(1, { user_id: 2, role: 'PLAYER' })).rejects.toMatchObject(forbidden());
+    await expect(svc.get(1, { user_id: 2, role: 'PLAYER' })).rejects.toMatchObject({ status: 403 });
   });
 });
 
@@ -69,7 +68,7 @@ describe('levelService.create', () => {
   });
 
   test('403 when not host', async () => {
-    await expect(svc.create({ level_number: 1, name: 'Test' }, { user_id: 2, role: 'PLAYER' })).rejects.toThrow(forbidden);
+    await expect(svc.create({ level_number: 1, name: 'Test' }, { user_id: 2, role: 'PLAYER' })).rejects.toMatchObject({ status: 403 });
   });
 });
 
@@ -83,7 +82,7 @@ describe('levelService.update', () => {
 
   test('403 when not owner', async () => {
     levelRepository.findById.mockResolvedValue({ level_id: 1, level_number: 1, name: 'Test' });
-    await expect(svc.update(1, { name: 'New' }, { user_id: 2, role: 'PLAYER' })).rejects.toThrow(forbidden);
+    await expect(svc.update(1, { name: 'New' }, { user_id: 2, role: 'PLAYER' })).rejects.toMatchObject({ status: 403 });
   });
 
   test('404 when level does not exist', async () => {
@@ -101,7 +100,7 @@ describe('levelService.remove', () => {
   });
 
   test('403 when not owner', async () => {
-    await expect(svc.remove(1, { user_id: 2, role: 'PLAYER' })).rejects.toThrow(forbidden);
+    await expect(svc.remove(1, { user_id: 2, role: 'PLAYER' })).rejects.toMatchObject({ status: 403 });
   });
 
   test('404 when level does not exist', async () => {

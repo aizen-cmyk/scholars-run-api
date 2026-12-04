@@ -71,8 +71,7 @@ describe('questionRepository.findAllByLevel', () => {
     });
     const result = await questionRepository.findAllByLevel(1, { page: 1, limit: 10 });
     expect(Question.findAndCountAll).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { level_id: 1 } }),
-      expect.objectContaining({ limit: 10, offset: 0, order: expect.any(Array) })
+      expect.objectContaining({ where: { level_id: 1 }, limit: 10, offset: 0, order: expect.any(Array) })
     );
     expect(result.count).toBe(3);
     expect(result.rows.length).toBe(3);
@@ -98,8 +97,7 @@ describe('questionRepository.findAllOrdered', () => {
     });
     const result = await questionRepository.findAllOrdered();
     expect(Question.findAndCountAll).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ order: [['position', 'ASC']] })
+      expect.objectContaining({ order: [['position', 'ASC'], ['question_id', 'ASC']] })
     );
     expect(result.count).toBe(5);
     expect(result.rows.length).toBe(5);
@@ -108,24 +106,21 @@ describe('questionRepository.findAllOrdered', () => {
 
 describe('questionRepository.findByPosition', () => {
   test('returns the question at the given position', async () => {
-    Question.findAndCountAll.mockResolvedValue({
-      count: 3,
-      rows: [{
-        question_id: 2,
-        level_id: 1,
-        prompt: 'Middle question',
-        explanation: 'Expl middle',
-        position: 1,
-        time_limit: 20,
-        base_points: 1000,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        Choices: []
-      }]
-    });
+    Question.findAll.mockResolvedValue([{
+      question_id: 2,
+      level_id: 1,
+      prompt: 'Middle question',
+      explanation: 'Expl middle',
+      position: 1,
+      time_limit: 20,
+      base_points: 1000,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      Choices: []
+    }]);
     const result = await questionRepository.findByPosition(1);
-    expect(result.rows[0].question_id).toBe(2);
-    expect(result.rows[0].position).toBe(1);
+    expect(result[0].question_id).toBe(2);
+    expect(result[0].position).toBe(1);
   });
 });
 

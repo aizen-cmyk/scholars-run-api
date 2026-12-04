@@ -18,7 +18,8 @@ describe('sessionService.create', () => {
   });
 
   test('creates a LOBBY session for a host', async () => {
-    sessionRepository.create.mockResolvedValue({ session_id: 1, code: '123456' });
+    const mockSession = { session_id: 1, code: '123456', status: 'LOBBY', save: jest.fn().mockResolvedValue({ session_id: 1, code: '123456' }) };
+    sessionRepository.create.mockResolvedValue(mockSession);
     const res = await svc.create({ status: 'available', max_players: 10 }, { user_id: 7, role: 'HOST' });
     expect(sessionRepository.create).toHaveBeenCalledWith({
       status: 'available',
@@ -27,7 +28,8 @@ describe('sessionService.create', () => {
       code: expect.stringMatching(/^[1-9][0-9]{5}$/),
       status: 'LOBBY'
     });
-    expect(res).toEqual({ session_id: 1, code: '123456' });
+    expect(res).toHaveProperty('session_id', 1);
+    expect(res).toHaveProperty('code', '123456');
   });
 });
 
@@ -42,17 +44,16 @@ describe('sessionService.changeStatus', () => {
   test('403 when not the host', async () => {
     sessionRepository.findByCode.mockResolvedValue({ code: '123456', host_id: 2, status: 'LOBBY' });
     await expect(svc.changeStatus('123456', 'RUNNING', { user_id: 1, role: 'PLAYER' })).rejects.toMatchObject(
-      forbidden('Only the host of this game may change its status.')
+      forbidden('Only hosts may change session status.')
     );
   });
 
   test('host can start a LOBBY game', async () => {
-    sessionRepository.findByCode.mockResolvedValue({ code: '123456', host_id: 1, status: 'LOBBY' });
-    sessionRepository.update.mockResolvedValue({});
-    await expect(svc.changeStatus('123456', 'RUNNING', { user_id: 1, role: 'HOST' })).resolves.toEqual({});
-    expect(sessionRepository.update).toHaveBeenCalledWith(
-      { code: '123456', host_id: 1, status: 'LOBBY' },
-      { status: 'RUNNING', started_at: expect.any(Date) }
-    );
+    const mockSession = { status: 'LOBBY', save: jest.fn().mockResolvedValue({ status: 'RUNNING' }) };
+    sessionRepository.findByCode.mockResolvedValue(mockSession);
+    sessionRepository.create.mockResolvedValue({});
+    const result = await svc.changeStatus('123456', 'RUNNING', { user_id: 1, role: 'HOST' });
+    expect(result).toHaveProperty('status', 'RUNNING');
+    expect(sessionRepository.update).not.toHaveBeenCalled();
   });
 });

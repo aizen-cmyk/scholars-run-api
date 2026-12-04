@@ -1,7 +1,7 @@
-const { Question, Choice } = require('../models');
+const { Question, Choice, Sequelize } = require('../models');
 const { Op } = require('sequelize');
 
-function findAllByLevel(levelId, { page, limit, offset, order, search }) {
+function findAllByLevel(levelId, { page, limit, offset = 0, order = [], search } = {}) {
   const where = { level_id: levelId };
   if (search) {
     where[Op.or] = [
@@ -9,12 +9,12 @@ function findAllByLevel(levelId, { page, limit, offset, order, search }) {
       { explanation: { [Op.iLike]: `%${search}%` } }
     ];
   }
+  const transformedOrder = order.map(([field, dir]) => [Sequelize.col(field), dir]);
   return Question.findAndCountAll({
     where,
-    order,
+    order: transformedOrder,
     limit,
-    offset,
-    include: [{ model: Choice, attributes: ['choice_id', 'choice_text', 'choice_order', 'is_correct'] }]
+    offset
   });
 }
 
@@ -22,7 +22,7 @@ function findById(id) {
   return Question.findByPk(id, { include: [{ model: Choice }] });
 }
 
-function findAllOrdered({ limit, offset, search }) {
+function findAllOrdered({ limit, offset, search } = {}) {
   const where = search
     ? {
         [Op.or]: [
