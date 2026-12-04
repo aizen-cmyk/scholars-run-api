@@ -32,6 +32,11 @@ module.exports = {
         updated_at: now
       }
     ], { ignoreDuplicates: true });
+
+    // Keep the level_id sequence in sync so new levels get fresh IDs.
+    await queryInterface.sequelize.query(
+      `SELECT setval(pg_get_serial_sequence('"levels"', 'level_id'), COALESCE(MAX("level_id"), 1), MAX("level_id") IS NOT NULL) FROM "levels"`
+    );
   },
 
   async down(queryInterface) {
