@@ -9,13 +9,10 @@ function findOrFail(id) {
 }
 
 function isOwner(row, user) {
-  return user.role === 'ADMIN' || user.role === 'HOST';
+  return user.role && (user.role === 'ADMIN' || user.role === 'HOST' || user.role === 'admin' || user.role === 'host');
 }
 
 function list(user) {
-  if (user.role === 'ADMIN') {
-    return levelRepository.findAll();
-  }
   return levelRepository.findAll();
 }
 
@@ -28,7 +25,11 @@ function get(id, user) {
   });
 }
 
-function create(data, user) {
+async function create(data, user) {
+  const isHostOrAdmin = user.role && (user.role === 'HOST' || user.role === 'ADMIN' || user.role === 'host' || user.role === 'admin');
+  if (!isHostOrAdmin) {
+    throw forbidden('Only hosts may create levels.');
+  }
   return levelRepository.create(data);
 }
 

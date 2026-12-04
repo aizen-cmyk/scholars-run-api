@@ -6,7 +6,8 @@ const { unauthorized, forbidden } = require('../errors/app-error');
 function requireUser(...roles) {
   return function guard(req, res, next) {
     if (!req.user) throw unauthorized();
-    if (roles.length > 0 && !roles.includes(req.user.role)) {
+    const roleMatch = roles.some((r) => r.toUpperCase() === req.user.role?.toUpperCase());
+    if (roles.length > 0 && !roleMatch) {
       throw forbidden(`Only these roles may do this: ${roles.join(', ')}.`);
     }
     next();

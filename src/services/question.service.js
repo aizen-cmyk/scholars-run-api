@@ -10,7 +10,7 @@ function findOrFail(id) {
 }
 
 function isOwner(user) {
-  return user.role === 'HOST' || user.role === 'ADMIN';
+  return user.role && (user.role === 'HOST' || user.role === 'ADMIN' || user.role === 'host' || user.role === 'admin');
 }
 
 async function listByLevel(levelId, user, { page, limit, offset, order, search }) {

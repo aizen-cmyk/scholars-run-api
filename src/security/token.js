@@ -5,8 +5,9 @@ const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 
 function issue(user) {
+  const role = user.role ? user.role.toUpperCase() : user.role;
   return jwt.sign(
-    { sub: String(user.user_id), role: user.role },
+    { sub: String(user.user_id), role },
     env.jwt.secret,
     { algorithm: 'HS256', expiresIn: env.jwt.expiresIn }
   );

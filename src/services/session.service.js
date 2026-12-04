@@ -16,19 +16,22 @@ async function findOrFail(code) {
 }
 
 async function create(data, user) {
-  if (user.role !== 'host' && user.role !== 'admin') {
+  const isHostOrAdmin = user.role && (user.role === 'HOST' || user.role === 'ADMIN' || user.role === 'host' || user.role === 'admin');
+  if (!isHostOrAdmin) {
     throw forbidden('Only hosts may start a game session.');
   }
+  const sessionData = {
+    ...data,
+    host_id: user.user_id,
+    code: data.code || generateCode(),
+    status: 'LOBBY',
+    max_players: data.max_players ?? 5
+  };
   let attempts = 0;
   while (attempts < MAX_CODE_ATTEMPTS) {
-    const code = generateCode();
+    const code = sessionData.code;
     try {
-      return await sessionRepository.create({
-        ...data,
-        host_id: user.user_id,
-        code,
-        status: 'LOBBY'
-      });
+      return await sessionRepository.create(sessionData);
     } catch (error) {
       if (require('../errors/db-errors').constraintOf(error) === 'uq_tournament_sessions_code') {
         attempts++;
@@ -43,7 +46,8 @@ async function create(data, user) {
 async function changeStatus(code, newStatus, user) {
   const session = await findOrFail(code);
 
-  if (user.role !== 'host' && user.role !== 'admin') {
+  const isHostOrAdmin = user.role && (user.role === 'HOST' || user.role === 'ADMIN' || user.role === 'host' || user.role === 'admin');
+  if (!isHostOrAdmin) {
     throw forbidden('Only hosts may change session status.');
   }
 
