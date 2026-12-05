@@ -11,23 +11,24 @@ if (process.env.DATABASE_URL) {
     : {};
 }
 
+const local = {
+  ...baseConfig,
+  username: env.database.user,
+  password: env.database.password,
+  database: env.database.name,
+  host: env.database.host,
+  port: env.database.port,
+  seederStorage: 'sequelize',
+};
+
 module.exports = {
-  development: {
-    ...baseConfig,
-    username: env.database.user,
-    password: env.database.password,
-    database: env.database.name,
-    host: env.database.host,
-    port: env.database.port,
-    seederStorage: 'sequelize'
-  },
-  test: {
-    ...baseConfig,
-    username: env.database.user,
-    password: env.database.password,
-    database: env.database.name,
-    host: env.database.host,
-    port: env.database.port,
-    seederStorage: 'sequelize'
-  },
+  development: local,
+  test: local,
+  production: process.env.DATABASE_URL
+    ? {
+        ...baseConfig,
+        use_env_variable: 'DATABASE_URL',
+        seederStorage: 'sequelize',
+      }
+    : local,
 };
